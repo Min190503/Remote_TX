@@ -1,12 +1,38 @@
 #include "joystick.h"
 #include "esp_adc/adc_oneshot.h"
 #include "driver/gpio.h"
+#include "stdlib.h"
 
 #define SW1_PIN 15
 #define SW2_PIN 16
 
+#define JOY_CENTER  1500
+#define DEADBAND    30
+#define EMA_ALPHA   0.3f
+
 static adc_oneshot_unit_handle_t adc_handle;
 
+
+//Loc ADC joystick
+static float smooth_throttle    = 1000.0f;
+static float smooth_yaw         = JOY_CENTER;
+static float smooth_pitch       = JOY_CENTER;
+static float smooth_roll         = JOY_CENTER;
+
+//ep ve 1500 neu lech < 30
+static uint16_t apply_deadband(uint16_t value, uint16_t center, uint16_t deadband){
+    //ep kieu sang int de tru khong bi loi tran so am
+    if(abs((int)value - (int)center) < deadband){
+        return center;
+    }
+    return value;
+}
+static uint16_t apply_ema_filter(uint16_t raw_val, float *smooth_val, float alpha){
+    *smooth_val = (*smooth_val * (1.0f - alpha)) + ((float)raw_val * alpha);
+    return (uint16_t)(*smooth_val);
+}
+
+//map
 static uint16_t map_adc(int val){
     if (val < 0)
     {
@@ -62,13 +88,23 @@ void Joystick_Init(void){
 }
 
 void Joystick_Read(Joystick_Data_t *data){
-    data->throttle  = read_channel(ADC_CHANNEL_3); //GPIO4
-    data->yaw       = read_channel(ADC_CHANNEL_4); //GPIO5
-    data->pitch     = read_channel(ADC_CHANNEL_5); //GPIO6
-    data->roll      = read_channel(ADC_CHANNEL_6); //GPIO7
+    //doc gia tri da map
+    uint16_t raw_throttle   = read_channel(ADC_CHANNEL_3); //GPIO4
+    uint16_t raw_yaw        = read_channel(ADC_CHANNEL_4); //GPIO5
+    uint16_t raw_pitch      = read_channel(ADC_CHANNEL_5); //GPIO6
+    uint16_t raw_roll       = read_channel(ADC_CHANNEL_6); //GPIO7
+
+    //loc diem 1500
+    raw_yaw     = apply_deadband(raw_yaw, JOY_CENTER, DEADBAND);
+    raw_pitch   = apply_deadband(raw_pitch, JOY_CENTER, DEADBAND);
+    raw_roll    = apply_deadband(raw_roll, JOY_CENTER, DEADBAND);
+
+    //toan dai bang EMA
+    data->throttle  = apply_ema_filter(raw_throttle, &smooth_throttle, EMA_ALPHA);
+    data->yaw       = apply_ema_filter(raw_yaw, &smooth_yaw, EMA_ALPHA);
+    data->pitch     = apply_ema_filter(raw_pitch, &smooth_pitch, EMA_ALPHA);
+    data->roll      = apply_ema_filter(raw_roll, &smooth_roll, EMA_ALPHA);
+
     data->sw1       = !gpio_get_level(SW1_PIN);  //active low
     data->sw2       = !gpio_get_level(SW2_PIN); 
-
-
-
 }

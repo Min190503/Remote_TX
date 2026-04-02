@@ -11,7 +11,7 @@ uint8_t receiver_mac[] = {0xDC, 0xB4, 0xD9, 0x13, 0x63, 0x18};
 
 void on_telemetry_received(Telemetry_Packed_t *tele)
 {
-    printf("[DRONE TRẢ VỀ] Sóng: %4d dBm | Ping: %3lu Hz | Pin: %.1fV\n",
+    printf("[DRONE TRA VE] Song: %4d dBm | Ping: %3lu Hz | Pin: %.1fV\n",
            tele->rssi, tele->pps, tele->volt);
 }
 
@@ -40,12 +40,15 @@ void app_main(void)
 
         if (result == ESP_OK)
         {
-            printf(".");
-            fflush(stdout);
+            // printf(".");
+            // fflush(stdout);
+
+            printf("(T): %4d | (R): %4d | (P): %4d | (Y): %4d | SW: %d-%d\n", 
+                   js.throttle, js.roll, js.pitch, js.yaw, js.sw1, js.sw2);
         }
         else
         {
-            printf("\nLỖI BẮN SÓNG, Mã lỗi: %d\n", result);
+            // printf("\nLOI BAN SONG, Ma loi: %d\n", result);
         }
 
         vTaskDelay(pdMS_TO_TICKS(20)); // 50Hz
