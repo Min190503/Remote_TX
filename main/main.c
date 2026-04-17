@@ -40,8 +40,8 @@ void app_main(void)
 
         if (result == ESP_OK)
         {
-            // printf(".");
-            // fflush(stdout);
+            printf(".");
+            fflush(stdout);
 
             printf("(T): %4d | (R): %4d | (P): %4d | (Y): %4d | SW: %d-%d\n", 
                    js.throttle, js.roll, js.pitch, js.yaw, js.sw1, js.sw2);
@@ -50,7 +50,7 @@ void app_main(void)
         {
             // printf("\nLOI BAN SONG, Ma loi: %d\n", result);
         }
-
+ 
         vTaskDelay(pdMS_TO_TICKS(20)); // 50Hz
     }
 }

@@ -14,5 +14,7 @@
     "--query-driver=**",
     "--compile-commands-dir=/home/min/FC_mamab_4_H743_V2/remote_controller/build"
   ],
-  "idf.flashType": "UART"
+  "idf.flashType": "UART",
+  "stm32-for-vscode.openOCDPath": false,
+  "stm32-for-vscode.armToolchainPath": false
 }

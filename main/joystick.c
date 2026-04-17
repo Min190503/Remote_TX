@@ -29,7 +29,7 @@ static uint16_t apply_deadband(uint16_t value, uint16_t center, uint16_t deadban
 }
 static uint16_t apply_ema_filter(uint16_t raw_val, float *smooth_val, float alpha){
     *smooth_val = (*smooth_val * (1.0f - alpha)) + ((float)raw_val * alpha);
-    return (uint16_t)(*smooth_val);
+    return (uint16_t)(*smooth_val + 0.5f);
 }
 
 //map
@@ -43,7 +43,7 @@ static uint16_t map_adc(int val){
         val = 4095;
     }
 
-    return (uint16_t) (1000 + (val * 1000) / 4095); 
+    return (uint16_t) (1000 + ((val * 1000) + 2047) / 4095); 
 }
 
 static uint16_t read_channel(adc_channel_t ch){
@@ -107,4 +107,5 @@ void Joystick_Read(Joystick_Data_t *data){
 
     data->sw1       = !gpio_get_level(SW1_PIN);  //active low
     data->sw2       = !gpio_get_level(SW2_PIN); 
+
 }
